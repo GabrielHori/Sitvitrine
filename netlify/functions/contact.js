@@ -87,7 +87,7 @@ exports.handler = async (event) => {
         const lead = await addLead(validation.data);
 
         const resendKey = process.env.RESEND_API_KEY;
-        const adminEmail = process.env.ADMIN_EMAIL;
+        const adminEmail = 'support@it-horizon.fr';
 
         if (resendKey && adminEmail) {
             try {
