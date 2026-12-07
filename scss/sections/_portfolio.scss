@@ -11,14 +11,23 @@
     display: grid;
 
     grid-template-columns:
-        repeat(3, 1fr);
+        repeat(
+            auto-fit,
+            minmax(
+                min(100%, 300px),
+                1fr
+            )
+        );
+
+    max-width: 1000px;
+
+    margin-inline: auto;
 
     gap: 18px;
 }
 
 
-.portfolio-card,
-.portfolio-placeholder {
+.portfolio-card {
     overflow: hidden;
 
     background: #ffffff;
@@ -44,8 +53,16 @@
 }
 
 
-.portfolio-card:hover,
-.portfolio-placeholder:hover {
+.portfolio-card:only-child {
+    grid-column: 1 / -1;
+
+    width: min(100%, 620px);
+
+    justify-self: center;
+}
+
+
+.portfolio-card:hover {
     transform:
         translateY(-6px);
 
@@ -61,6 +78,134 @@
     height: 280px;
 
     object-fit: cover;
+}
+
+
+.portfolio-image-button {
+    display: block;
+
+    width: 100%;
+
+    padding: 0;
+
+    background: transparent;
+
+    border: 0;
+
+    cursor: zoom-in;
+}
+
+
+.portfolio-image-button img {
+    transition: transform 260ms ease;
+}
+
+
+.portfolio-image-button:hover img {
+    transform: scale(1.025);
+}
+
+
+.portfolio-image-button:focus-visible {
+    outline: 3px solid var(--accent);
+
+    outline-offset: -3px;
+}
+
+
+.portfolio-lightbox {
+    position: fixed;
+
+    inset: 0;
+
+    display: grid;
+
+    place-items: center;
+
+    width: min(94vw, 1400px);
+
+    max-width: none;
+
+    max-height: 92vh;
+
+    margin: auto;
+
+    padding: 0;
+
+    overflow: visible;
+
+    background: transparent;
+
+    border: 0;
+}
+
+
+.portfolio-lightbox:not([open]) {
+    display: none;
+}
+
+
+.portfolio-lightbox::backdrop {
+    background: rgba(5, 12, 20, 0.9);
+
+    backdrop-filter: blur(5px);
+}
+
+
+.portfolio-lightbox > img {
+    display: block;
+
+    width: auto;
+
+    height: auto;
+
+    max-width: 100%;
+
+    max-height: 90vh;
+
+    object-fit: contain;
+
+    border-radius: 12px;
+
+    box-shadow: 0 24px 90px rgba(0, 0, 0, 0.5);
+}
+
+
+.portfolio-lightbox-close {
+    position: fixed;
+
+    top: 20px;
+
+    right: 22px;
+
+    display: grid;
+
+    place-items: center;
+
+    width: 44px;
+
+    height: 44px;
+
+    padding: 0;
+
+    background: rgba(16, 34, 56, 0.86);
+
+    border: 1px solid rgba(255, 255, 255, 0.35);
+
+    border-radius: 50%;
+
+    color: #ffffff;
+
+    font-size: 1.8rem;
+
+    line-height: 1;
+
+    cursor: pointer;
+}
+
+
+.portfolio-lightbox-close:hover {
+    background: var(--accent-dark);
 }
 
 
@@ -95,36 +240,14 @@
 }
 
 
-.portfolio-placeholder {
-    min-height: 380px;
+.portfolio-empty {
+    grid-column: 1 / -1;
 
-    display: grid;
+    padding: 28px;
 
-    place-items: center;
-
-    padding: 30px;
-
-    border-style: dashed;
+    color: var(--text-soft);
 
     text-align: center;
-}
-
-
-.portfolio-placeholder span {
-    font-size: 2rem;
-}
-
-
-.portfolio-placeholder h3 {
-    margin:
-        15px 0 8px;
-
-    font-size: 1rem;
-}
-
-
-.portfolio-placeholder p {
-    font-size: 0.78rem;
 }
 
 

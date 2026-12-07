@@ -89,6 +89,115 @@ document.addEventListener("DOMContentLoaded", () => {
         ).matches;
 
 
+    /* =================================================
+       00.2 GALERIE ET AGRANDISSEMENT DES PHOTOS
+       ================================================= */
+
+    const portfolioGrid =
+        document.querySelector(".portfolio-grid");
+
+    const portfolioLightbox =
+        document.getElementById("portfolio-lightbox");
+
+    const lightboxImage =
+        document.getElementById("portfolio-lightbox-image");
+
+
+    function escapeHTML(value) {
+        return String(value ?? "")
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")
+            .replaceAll('"', "&quot;")
+            .replaceAll("'", "&#039;");
+    }
+
+
+    function openPortfolioLightbox(button) {
+        if (!portfolioLightbox || !lightboxImage) return;
+
+        lightboxImage.src = button.dataset.lightboxImage || "";
+        lightboxImage.alt = button.dataset.lightboxAlt || "Photo de réalisation";
+
+        if (typeof portfolioLightbox.showModal === "function") {
+            portfolioLightbox.showModal();
+        }
+    }
+
+
+    if (portfolioGrid) {
+        portfolioGrid.addEventListener("click", event => {
+            const button = event.target.closest("[data-lightbox-image]");
+            if (button) openPortfolioLightbox(button);
+        });
+
+        fetch("/.netlify/functions/portfolio", {
+            headers: { Accept: "application/json" },
+            cache: "no-store"
+        })
+            .then(response => response.ok ? response.json() : null)
+            .then(result => {
+                if (!Array.isArray(result?.posts)) return;
+
+                if (!result.posts.length) {
+                    portfolioGrid.innerHTML = "<p class=\"portfolio-empty\">Les prochaines réalisations seront bientôt présentées ici.</p>";
+                    return;
+                }
+
+                portfolioGrid.innerHTML = result.posts.map(post => {
+                    const imageUrl = String(post.image_url || "");
+                    if (!/^(https:\/\/|\/(?!\/))/.test(imageUrl)) return "";
+
+                    const title = escapeHTML(post.title);
+                    const category = escapeHTML(post.category);
+                    const description = escapeHTML(post.description);
+                    const image = escapeHTML(imageUrl);
+
+                    return `
+                        <article class="portfolio-card">
+                            <button class="portfolio-image-button" type="button"
+                                aria-label="Agrandir la photo : ${title}"
+                                data-lightbox-image="${image}"
+                                data-lightbox-alt="${title}">
+                                <img src="${image}" alt="${title}" loading="lazy" decoding="async">
+                            </button>
+                            <div class="portfolio-content">
+                                <span>${category}</span>
+                                <h3>${title}</h3>
+                                <p>${description}</p>
+                            </div>
+                        </article>
+                    `;
+                }).join("");
+
+                if (!portfolioGrid.children.length) {
+                    portfolioGrid.innerHTML = "<p class=\"portfolio-empty\">Les prochaines réalisations seront bientôt présentées ici.</p>";
+                }
+            })
+            .catch(() => {
+                // La carte déjà présente dans le HTML reste visible si l'API est indisponible.
+            });
+    }
+
+
+    if (portfolioLightbox) {
+        portfolioLightbox
+            .querySelector("[data-lightbox-close]")
+            ?.addEventListener("click", () => portfolioLightbox.close());
+
+        portfolioLightbox.addEventListener("click", event => {
+            if (event.target === portfolioLightbox) portfolioLightbox.close();
+        });
+
+        portfolioLightbox.addEventListener("close", () => {
+            if (lightboxImage) {
+                lightboxImage.removeAttribute("src");
+                lightboxImage.alt = "";
+            }
+        });
+    }
+
+
     function highlightSection(target) {
 
         if (!target || reduceMotion) {

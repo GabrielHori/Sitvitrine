@@ -29,6 +29,10 @@
 
     let editingReviewId = null;
 
+    let allPortfolioPosts = [];
+
+    let portfolioPreviewUrl = null;
+
     const SESSION_TIMEOUT =
         4 * 60 * 60 * 1000;
 
@@ -444,6 +448,10 @@
 
         if (name === "reviews") {
             loadReviews();
+        }
+
+        if (name === "portfolio") {
+            loadPortfolio();
         }
 
         if (name === "settings") {
@@ -1421,6 +1429,206 @@
     }
 
 
+    /* =========================================================
+       11. RÉALISATIONS
+    ========================================================== */
+
+    function safePortfolioImageUrl(value) {
+        const url = String(value || "").trim();
+        return /^(https?:\/\/|\/(?!\/))/.test(url) ? url : "";
+    }
+
+
+    async function loadPortfolio() {
+        if (!checkSession()) return;
+
+        const container = $("portfolio-admin-list");
+        container.innerHTML = `<div class="loading-state"><span class="spinner"></span> Chargement…</div>`;
+
+        try {
+            const result = await api("admin-portfolio");
+            allPortfolioPosts = Array.isArray(result?.posts) ? result.posts : [];
+            renderPortfolioPosts();
+        } catch (error) {
+            container.innerHTML = `<div class="empty-state">Impossible de charger les réalisations.</div>`;
+            if (error.message !== "Session expirée") toast(error.message, "error");
+        }
+    }
+
+
+    function renderPortfolioPosts() {
+        const container = $("portfolio-admin-list");
+        const posts = [...allPortfolioPosts].sort((a, b) =>
+            Number(a.sort_order || 0) - Number(b.sort_order || 0)
+        );
+
+        $("portfolio-count").textContent = `${posts.length} réalisation${posts.length > 1 ? "s" : ""}`;
+
+        if (!posts.length) {
+            container.innerHTML = `<div class="empty-state">Aucune réalisation pour le moment. Ajoutez votre premier projet avec le formulaire ci-dessus.</div>`;
+            return;
+        }
+
+        container.innerHTML = posts.map(post => {
+            const imageUrl = safePortfolioImageUrl(post.image_url);
+            const published = post.is_published === true;
+
+            return `
+                <article class="portfolio-admin-card">
+                    ${imageUrl
+                        ? `<img class="portfolio-admin-thumb" src="${escapeHTML(imageUrl)}" alt="" loading="lazy">`
+                        : `<div class="portfolio-admin-thumb portfolio-admin-thumb-empty" aria-hidden="true">🖼️</div>`}
+                    <div class="portfolio-admin-info">
+                        <div class="portfolio-admin-title-row">
+                            <span class="status-pill ${published ? "status-done" : "status-contacted"}">${published ? "Publié" : "Brouillon"}</span>
+                            <small>Ordre ${Number(post.sort_order || 0)}</small>
+                        </div>
+                        <span class="eyebrow">${escapeHTML(post.category)}</span>
+                        <h3>${escapeHTML(post.title)}</h3>
+                        <p>${escapeHTML(post.description)}</p>
+                    </div>
+                    <div class="portfolio-admin-actions">
+                        <button class="btn btn-secondary" type="button" data-portfolio-action="edit" data-id="${escapeHTML(post.id)}">Modifier</button>
+                        <button class="btn btn-secondary" type="button" data-portfolio-action="publish" data-published="${published ? "true" : "false"}" data-id="${escapeHTML(post.id)}">${published ? "Dépublier" : "Publier"}</button>
+                        <button class="btn btn-danger" type="button" data-portfolio-action="delete" data-title="${escapeHTML(post.title)}" data-id="${escapeHTML(post.id)}">Supprimer</button>
+                    </div>
+                </article>
+            `;
+        }).join("");
+    }
+
+
+    function setPortfolioPreview(imageUrl, label = "Aperçu de la photo") {
+        const preview = $("portfolio-image-preview");
+        const image = $("portfolio-preview-image");
+
+        if (!imageUrl) {
+            image.removeAttribute("src");
+            preview.hidden = true;
+            return;
+        }
+
+        image.src = imageUrl;
+        $("portfolio-preview-label").textContent = label;
+        preview.hidden = false;
+    }
+
+
+    function resetPortfolioForm() {
+        const form = $("portfolio-form");
+        form.reset();
+        $("portfolio-post-id").value = "";
+        $("portfolio-form-title").textContent = "Ajouter une réalisation";
+        $("portfolio-submit").textContent = "Ajouter la réalisation";
+        $("portfolio-cancel-edit").hidden = true;
+        $("portfolio-image").required = true;
+        $("portfolio-published").checked = true;
+        $("portfolio-sort-order").value = "0";
+        setPortfolioPreview("");
+
+        if (portfolioPreviewUrl) {
+            URL.revokeObjectURL(portfolioPreviewUrl);
+            portfolioPreviewUrl = null;
+        }
+    }
+
+
+    function openPortfolioEditor(postId) {
+        const post = allPortfolioPosts.find(item => String(item.id) === String(postId));
+        if (!post) return;
+
+        resetPortfolioForm();
+        $("portfolio-post-id").value = post.id;
+        $("portfolio-title").value = post.title || "";
+        $("portfolio-category").value = post.category || "";
+        $("portfolio-description").value = post.description || "";
+        $("portfolio-sort-order").value = Number(post.sort_order || 0);
+        $("portfolio-published").checked = post.is_published === true;
+        $("portfolio-image").required = false;
+        $("portfolio-form-title").textContent = "Modifier la réalisation";
+        $("portfolio-submit").textContent = "Enregistrer les modifications";
+        $("portfolio-cancel-edit").hidden = false;
+        setPortfolioPreview(safePortfolioImageUrl(post.image_url), "Photo actuelle · choisissez une nouvelle photo pour la remplacer");
+        $("portfolio-form").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+
+    function readImageFile(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result || "").split(",")[1] || "");
+            reader.onerror = () => reject(new Error("Impossible de lire la photo sélectionnée."));
+            reader.readAsDataURL(file);
+        });
+    }
+
+
+    async function savePortfolioPost(event) {
+        event.preventDefault();
+
+        const form = $("portfolio-form");
+        if (!form.reportValidity()) return;
+
+        const file = $("portfolio-image").files[0] || null;
+        if (file && file.size > 3 * 1024 * 1024) {
+            toast("La photo doit peser 3 Mo ou moins.", "error");
+            return;
+        }
+
+        const button = $("portfolio-submit");
+        button.disabled = true;
+        button.textContent = "Enregistrement…";
+
+        try {
+            const payload = {
+                action: "save",
+                postId: $("portfolio-post-id").value || undefined,
+                title: $("portfolio-title").value,
+                category: $("portfolio-category").value,
+                description: $("portfolio-description").value,
+                sort_order: Number($("portfolio-sort-order").value || 0),
+                is_published: $("portfolio-published").checked
+            };
+
+            if (file) {
+                payload.image_type = file.type;
+                payload.image_data = await readImageFile(file);
+            }
+
+            await api("admin-portfolio", {
+                method: "POST",
+                body: JSON.stringify(payload)
+            });
+
+            resetPortfolioForm();
+            await loadPortfolio();
+            toast("Réalisation enregistrée.", "success");
+        } catch (error) {
+            if (error.message !== "Session expirée") toast(error.message, "error");
+        } finally {
+            button.disabled = false;
+            button.textContent = $("portfolio-form-title").textContent === "Modifier la réalisation"
+                ? "Enregistrer les modifications"
+                : "Ajouter la réalisation";
+        }
+    }
+
+
+    async function portfolioAction(action, postId, isPublished) {
+        try {
+            await api("admin-portfolio", {
+                method: "POST",
+                body: JSON.stringify({ action, postId, is_published: isPublished })
+            });
+
+            await loadPortfolio();
+            toast(action === "delete" ? "Réalisation supprimée." : "Publication mise à jour.", "success");
+        } catch (error) {
+            if (error.message !== "Session expirée") toast(error.message, "error");
+        }
+    }
+
+
     function filterReviews() {
 
         const filter =
@@ -1991,6 +2199,72 @@
             loadReviews
         );
 
+    $("refresh-portfolio")
+        .addEventListener("click", loadPortfolio);
+
+    $("portfolio-form")
+        .addEventListener("submit", savePortfolioPost);
+
+    $("portfolio-cancel-edit")
+        .addEventListener("click", resetPortfolioForm);
+
+    $("portfolio-image")
+        .addEventListener("change", event => {
+            const file = event.target.files[0];
+
+            if (portfolioPreviewUrl) {
+                URL.revokeObjectURL(portfolioPreviewUrl);
+                portfolioPreviewUrl = null;
+            }
+
+            if (!file) {
+                const postId = $("portfolio-post-id").value;
+                const post = allPortfolioPosts.find(item => String(item.id) === postId);
+                setPortfolioPreview(post ? safePortfolioImageUrl(post.image_url) : "");
+                return;
+            }
+
+            if (!/^image\/(jpeg|png|webp)$/.test(file.type)) {
+                event.target.value = "";
+                toast("Choisissez une image JPEG, PNG ou WebP.", "error");
+                return;
+            }
+
+            if (file.size > 3 * 1024 * 1024) {
+                event.target.value = "";
+                toast("La photo doit peser 3 Mo ou moins.", "error");
+                return;
+            }
+
+            portfolioPreviewUrl = URL.createObjectURL(file);
+            setPortfolioPreview(portfolioPreviewUrl, "Nouvelle photo sélectionnée");
+        });
+
+    $("portfolio-admin-list")
+        .addEventListener("click", event => {
+            const button = event.target.closest("[data-portfolio-action]");
+            if (!button) return;
+
+            const action = button.dataset.portfolioAction;
+            const postId = button.dataset.id;
+
+            if (action === "edit") {
+                openPortfolioEditor(postId);
+                return;
+            }
+
+            if (action === "delete") {
+                const title = button.dataset.title || "cette réalisation";
+                if (!confirm(`Supprimer « ${title} » ? Cette action est définitive.`)) return;
+                portfolioAction("delete", postId);
+                return;
+            }
+
+            if (action === "publish") {
+                portfolioAction("publish", postId, button.dataset.published !== "true");
+            }
+        });
+
     $("add-test-reviews")
         .addEventListener("click", seedTestReviews);
 
@@ -2198,6 +2472,13 @@
                 "reviews"
             ) {
                 loadReviews();
+            }
+
+            if (
+                currentPanel ===
+                "portfolio"
+            ) {
+                loadPortfolio();
             }
 
         },

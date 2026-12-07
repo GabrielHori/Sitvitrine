@@ -2132,3 +2132,243 @@ a {
     background: #302b4d;
     color: #c4b8ff;
 }
+
+
+/* ============================================================
+   RÉALISATIONS
+   ============================================================ */
+
+.portfolio-editor-card {
+    margin-bottom: 30px;
+}
+
+.portfolio-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.portfolio-description-field {
+    grid-column: 1 / -1;
+}
+
+.portfolio-form .setting-field input,
+.portfolio-form .setting-field textarea {
+    width: 100%;
+    min-height: 46px;
+    padding: 11px 12px;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    color: var(--text);
+    outline: none;
+}
+
+.portfolio-form .setting-field textarea {
+    min-height: 100px;
+    resize: vertical;
+    line-height: 1.55;
+}
+
+.portfolio-form .setting-field input:focus,
+.portfolio-form .setting-field textarea:focus {
+    border-color: var(--accent);
+}
+
+.portfolio-form .setting-field input[type="file"] {
+    height: auto;
+    padding: 9px;
+    font-size: 0.72rem;
+}
+
+.portfolio-form-bottom {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-top: 20px;
+}
+
+.portfolio-image-preview {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--text-muted);
+    font-size: 0.68rem;
+}
+
+.portfolio-image-preview[hidden] {
+    display: none;
+}
+
+.portfolio-image-preview img {
+    width: 112px;
+    height: 74px;
+    object-fit: cover;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+}
+
+.portfolio-publish-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-soft);
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
+.portfolio-publish-toggle input {
+    width: 17px;
+    height: 17px;
+    accent-color: var(--accent);
+}
+
+.portfolio-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-left: auto;
+}
+
+.portfolio-form-actions [hidden] {
+    display: none;
+}
+
+.portfolio-list-header {
+    align-items: center;
+    margin-bottom: 14px;
+}
+
+.portfolio-admin-list {
+    display: grid;
+    gap: 12px;
+}
+
+.portfolio-admin-card {
+    display: grid;
+    grid-template-columns: 132px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 18px;
+    padding: 15px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+}
+
+.portfolio-admin-thumb {
+    display: block;
+    width: 132px;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    background: var(--surface-soft);
+    border-radius: 9px;
+}
+
+.portfolio-admin-thumb-empty {
+    display: grid;
+    place-items: center;
+    font-size: 1.5rem;
+}
+
+.portfolio-admin-info {
+    min-width: 0;
+}
+
+.portfolio-admin-title-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 7px;
+}
+
+.portfolio-admin-title-row small {
+    color: var(--text-muted);
+    font-size: 0.62rem;
+}
+
+.portfolio-admin-info h3 {
+    margin-top: 3px;
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 0.95rem;
+}
+
+.portfolio-admin-info p {
+    margin-top: 5px;
+    color: var(--text-soft);
+    font-size: 0.7rem;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+
+.portfolio-admin-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+[data-theme="dark"] .portfolio-form .setting-field input,
+[data-theme="dark"] .portfolio-form .setting-field textarea {
+    background: #101e2c;
+    border-color: var(--border);
+    color: var(--text);
+}
+
+@media (max-width: 1100px) {
+    .portfolio-admin-card {
+        grid-template-columns: 110px minmax(0, 1fr);
+    }
+
+    .portfolio-admin-thumb {
+        width: 110px;
+    }
+
+    .portfolio-admin-actions {
+        grid-column: 2;
+        justify-content: flex-start;
+    }
+}
+
+@media (max-width: 620px) {
+    .portfolio-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .portfolio-description-field {
+        grid-column: auto;
+    }
+
+    .portfolio-form-bottom {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .portfolio-form-actions {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .portfolio-form-actions .btn {
+        flex: 1;
+    }
+
+    .portfolio-admin-card {
+        grid-template-columns: 82px minmax(0, 1fr);
+        gap: 12px;
+        padding: 12px;
+    }
+
+    .portfolio-admin-thumb {
+        width: 82px;
+    }
+
+    .portfolio-admin-actions {
+        grid-column: 1 / -1;
+    }
+
+    .portfolio-admin-actions .btn {
+        flex: 1;
+        padding-inline: 9px;
+    }
+}

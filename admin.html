@@ -114,6 +114,11 @@
                     <span id="badge-pending" class="badge" hidden>0</span>
                 </button>
 
+                <button class="nav-item" data-panel="portfolio">
+                    <span>🖼️</span>
+                    Réalisations
+                </button>
+
                 <button class="nav-item" data-panel="settings">
                     <span>⚙️</span>
                     Statistiques
@@ -379,6 +384,95 @@
                 </div>
 
                 <div id="reviews-container" class="review-list">
+                    <div class="loading-state">Chargement…</div>
+                </div>
+
+            </section>
+
+
+            <!-- =================================================
+                 RÉALISATIONS
+            ================================================== -->
+            <section id="panel-portfolio" class="panel">
+
+                <div class="page-header">
+                    <div>
+                        <span class="eyebrow">Galerie du site</span>
+                        <h2>Réalisations</h2>
+                        <p>Ajoutez vos projets et choisissez ceux qui apparaissent sur le site.</p>
+                    </div>
+
+                    <button id="refresh-portfolio" class="btn btn-secondary" type="button">
+                        ↻ Actualiser
+                    </button>
+                </div>
+
+                <article class="panel-card portfolio-editor-card">
+                    <div class="card-header">
+                        <div>
+                            <span class="eyebrow">Publication</span>
+                            <h3 id="portfolio-form-title">Ajouter une réalisation</h3>
+                        </div>
+                    </div>
+
+                    <form id="portfolio-form" class="portfolio-form">
+                        <input id="portfolio-post-id" type="hidden">
+
+                        <div class="portfolio-form-grid">
+                            <label class="setting-field">
+                                <span>Titre</span>
+                                <input id="portfolio-title" name="title" type="text" maxlength="120" required placeholder="Ex. Configuration gaming">
+                            </label>
+
+                            <label class="setting-field">
+                                <span>Catégorie</span>
+                                <input id="portfolio-category" name="category" type="text" maxlength="80" required placeholder="Ex. Montage PC">
+                            </label>
+
+                            <label class="setting-field portfolio-description-field">
+                                <span>Description</span>
+                                <textarea id="portfolio-description" name="description" maxlength="800" rows="3" required placeholder="Décrivez le projet en quelques lignes."></textarea>
+                            </label>
+
+                            <label class="setting-field">
+                                <span>Photo (JPEG, PNG ou WebP, 3 Mo max.)</span>
+                                <input id="portfolio-image" name="image" type="file" accept="image/jpeg,image/png,image/webp" required>
+                            </label>
+
+                            <label class="setting-field">
+                                <span>Ordre d’affichage</span>
+                                <input id="portfolio-sort-order" name="sort_order" type="number" min="0" max="10000" step="1" value="0">
+                            </label>
+                        </div>
+
+                        <div class="portfolio-form-bottom">
+                            <div class="portfolio-image-preview" id="portfolio-image-preview" hidden>
+                                <img id="portfolio-preview-image" src="" alt="Aperçu de la réalisation">
+                                <span id="portfolio-preview-label">Aperçu de la photo</span>
+                            </div>
+
+                            <label class="portfolio-publish-toggle">
+                                <input id="portfolio-published" name="is_published" type="checkbox" checked>
+                                <span>Publier sur le site</span>
+                            </label>
+
+                            <div class="portfolio-form-actions">
+                                <button id="portfolio-cancel-edit" class="btn btn-secondary" type="button" hidden>Annuler</button>
+                                <button id="portfolio-submit" class="btn btn-primary" type="submit">Ajouter la réalisation</button>
+                            </div>
+                        </div>
+                    </form>
+                </article>
+
+                <div class="card-header portfolio-list-header">
+                    <div>
+                        <span class="eyebrow">Contenu</span>
+                        <h3>Vos réalisations</h3>
+                    </div>
+                    <span id="portfolio-count" class="count-label"></span>
+                </div>
+
+                <div id="portfolio-admin-list" class="portfolio-admin-list">
                     <div class="loading-state">Chargement…</div>
                 </div>
 
